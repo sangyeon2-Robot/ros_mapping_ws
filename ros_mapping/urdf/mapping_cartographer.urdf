@@ -1,0 +1,121 @@
+<?xml version="1.0"?>
+<robot name="mapping_cartographer">
+
+  <!-- ========== 기본 기준 프레임 ========== -->
+  <!-- map, odom은 cartographer와 odom 노드가 생성 -->
+  <link name="base_footprint"/>
+  <joint name="base_footprint_to_base_link" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <!-- wheel_radius(0.035) + half bottom thickness(0.0025) -->
+    <origin xyz="0 0 0.0375" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ========== 하판 (기본 베이스) ========== -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0"/>
+      <geometry>
+        <box size="0.20 0.20 0.005"/> <!-- 20 cm × 20 cm × 0.5 cm -->
+      </geometry>
+      <material name="white">
+        <color rgba="0.9 0.9 0.9 1.0"/>
+      </material>
+    </visual>
+  </link>
+
+  <!-- ========== 상판 ========== -->
+  <link name="top_plate">
+    <visual>
+      <origin xyz="0 0 0.055" rpy="0 0 0"/> <!-- 두 판 사이 5.5 cm -->
+      <geometry>
+        <box size="0.20 0.20 0.005"/>
+      </geometry>
+      <material name="lightgrey">
+        <color rgba="0.8 0.8 0.8 1.0"/>
+      </material>
+    </visual>
+  </link>
+
+  <joint name="base_to_top" type="fixed">
+    <parent link="base_link"/>
+    <child link="top_plate"/>
+    <origin xyz="0 0 0"/>
+  </joint>
+
+  <!-- ========== 왼쪽 바퀴 ========== -->
+  <link name="left_wheel">
+    <visual>
+      <origin xyz="0 0.09 -0.0025" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.035" length="0.028"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+  </link>
+
+  <joint name="left_wheel_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="left_wheel"/>
+    <origin xyz="0 0.09 -0.0025" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <!-- ========== 오른쪽 바퀴 ========== -->
+  <link name="right_wheel">
+    <visual>
+      <origin xyz="0 -0.09 -0.0025" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.035" length="0.028"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+
+  <joint name="right_wheel_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="right_wheel"/>
+    <origin xyz="0 -0.09 -0.0025" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <!-- ========== LiDAR (상판 중앙에 위치) ========== -->
+  <link name="lidar_link">
+    <visual>
+      <!-- 상판 위 약 2cm 높이 (0.055 + 0.0025 + 0.02 ≈ 0.0775 m) -->
+      <origin xyz="0 0 0.0775" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.035" length="0.03"/>
+      </geometry>
+      <material name="grey">
+        <color rgba="0.3 0.3 0.3 1.0"/>
+      </material>
+    </visual>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="top_plate"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- laser_frame (LiDAR 스캔 기준 프레임) -->
+  <link name="laser_frame"/>
+  <joint name="laser_to_lidar" type="fixed">
+    <parent link="lidar_link"/>
+    <child link="laser_frame"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ========== IMU (추후 부착 예정, 현재는 좌표만 선언) ========== -->
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <!-- 실제 부착 시 IMU 중심 위치로 변경 -->
+    <origin xyz="0 0 0.03" rpy="0 0 0"/>
+  </joint>
+
+</robot>
